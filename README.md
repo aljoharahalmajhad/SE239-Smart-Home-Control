@@ -166,6 +166,10 @@ through their own GitHub account.
 
 Changes are reviewed and integrated before final testing.
 
+- `gui_client.py`: Graphical client using Tkinter,
+  with device controls, login, status monitoring,
+  and background-threaded network communication.
+
 ## Limitations
 
 - Devices are simulated rather than physical.
