@@ -35,9 +35,7 @@
 ![Week 8: LIST showing all three usernames](week8_list.jpg)
 
 ## Team contributions
-- Seham Alattar — Server setup — [commit link]
-- Hala Almadi — Client and login — [commit link]
-- Moudhi Aljabr — Concurrent client handling — [commit link]
+See the **Final Team Contributions** table at the end of this file for each member's area, files and commit links.
 - Aljoharah Almajhad — Testing, documentation, integration (server start-up fix, test runs, evidence) — https://github.com/sihamalattar/SE239-Smart-Home-Control/pull/1
 
 ---
