@@ -19,6 +19,8 @@
 
 ![Week 6: server and client exchanging PING/PONG](week6_ping.jpg)
 
+> Note: the Week 6 and Week 8 screenshots were captured on the milestone version of the server. The final server prints `New connection from ...`, `LOGIN <name>` and `Active clients: <n>` instead of `CONNECTED ...`.
+
 ## Week 8 — Three simultaneous clients and login
 **Test:** Keep three separate client terminals connected with different usernames, then send `LIST` from one client.
 
@@ -38,10 +40,13 @@
 - Moudhi Aljabr — Concurrent client handling — [commit link]
 - Aljoharah Almajhad — Testing, documentation, integration (server start-up fix, test runs, evidence) — https://github.com/sihamalattar/SE239-Smart-Home-Control/pull/1
 
-
 ---
 
 # Final Project — Additional Evidence
+
+All final tests were run on macOS with Python 3, using the final code (`server.py`, `client.py`, `devices.py`).
+The server ran in one VS Code terminal and three clients ran in separate terminals with the usernames
+**aljoharah**, **seham** and **hala**.
 
 ## Week 10 — Core Smart-Home Features
 
@@ -51,7 +56,7 @@ menu to control the light, fan, and door lock.
 **Expected:** The server updates the requested device
 state and returns a confirmation to the client.
 
-**Actual result:** [Complete after testing]
+**Actual result:** Passed. All three clients logged in (`Active clients: 3`). From the aljoharah client, option 2 returned `OK LIGHT is now ON`, option 4 returned `OK FAN is now ON` and option 7 returned `OK DOOR is now UNLOCKED`. The server logged each change, e.g. `aljoharah: SET LIGHT ON -> OK LIGHT is now ON`.
 
 **Screenshot:**
 
@@ -65,7 +70,7 @@ request the current device status from another client.
 **Expected:** Both clients receive consistent device
 states because the server maintains shared data.
 
-**Actual result:** [Complete after testing]
+**Actual result:** Passed. After aljoharah changed the devices, the seham and hala clients both selected option 1 (STATUS) and both received `LIGHT: ON | FAN: ON | DOOR: UNLOCKED`, the same state set by aljoharah.
 
 **Screenshot:**
 
@@ -81,11 +86,13 @@ command option.
 **Expected:** The server returns an error message
 without crashing.
 
-**Actual result:** [Complete after testing]
+**Actual result:** Passed. From the hala client (option 10), `HELLO` returned `ERROR Invalid command`. The server kept running and all clients stayed connected.
 
-**Screenshot:**
+**Screenshots:**
 
 ![Week 12: Invalid command handling](week12_invalid_command.jpg)
+
+![Week 12: Invalid device and invalid actions](week12_invalid_command_2.jpg)
 
 ### Invalid Device
 
@@ -93,7 +100,27 @@ without crashing.
 
 **Expected:** The server returns `ERROR Device not found`.
 
-**Actual result:** [Complete after testing]
+**Actual result:** Passed. `SET TV ON` returned `ERROR Device not found`.
+
+### Invalid Device Action
+
+**Test:** Send `SET LIGHT LOCK` and `SET DOOR ON`.
+
+**Expected:** The server rejects actions that do not match the device.
+
+**Actual result:** Passed. `SET LIGHT LOCK` returned `ERROR Device supports ON or OFF` and `SET DOOR ON` returned `ERROR Door supports LOCK or UNLOCK`. The server logged all three rejected commands.
+
+### Duplicate Username
+
+**Test:** While aljoharah is logged in, start a new client and try to log in as `aljoharah`.
+
+**Expected:** The login is rejected and the client can try another name.
+
+**Actual result:** Passed. The server returned `ERROR Username already in use`. The client then logged in as `hala` and received `OK Logged in as hala` (`Active clients: 3`).
+
+**Screenshot:**
+
+![Week 12: Duplicate username rejected](week12_duplicate_username.jpg)
 
 ### Clean Disconnection
 
@@ -102,7 +129,7 @@ without crashing.
 **Expected:** The server removes the disconnected
 client while the remaining clients continue working.
 
-**Actual result:** [Complete after testing]
+**Actual result:** Passed. The hala client selected option 0 and received `BYE`. The server printed `DISCONNECT hala` and `Active clients: 2`, and the other clients kept working.
 
 ### Unexpected Disconnection
 
@@ -111,7 +138,7 @@ client while the remaining clients continue working.
 **Expected:** The server handles the disconnection,
 removes the client, and continues serving other clients.
 
-**Actual result:** [Complete after testing]
+**Actual result:** Passed. The seham client was stopped with Ctrl+C without sending QUIT. The server printed `DISCONNECT seham` and `Active clients: 2`. The aljoharah client then sent LIST and received `USERS aljoharah, hala` (seham removed), and PING still returned `PONG Smart Home Server is running`.
 
 **Screenshot:**
 
@@ -137,22 +164,22 @@ The final implementation includes:
 
 | Test | Expected Result | Actual Result |
 |---|---|---|
-| TCP connection | Client connects successfully | Pending |
-| PING command | Server returns PONG | Pending |
-| Three simultaneous clients | All clients remain connected | Pending |
-| Username login | Login succeeds | Pending |
-| Duplicate username | Login rejected | Pending |
-| LIST command | Displays connected users | Pending |
-| Light ON/OFF | Light state changes correctly | Pending |
-| Fan ON/OFF | Fan state changes correctly | Pending |
-| Door LOCK/UNLOCK | Door state changes correctly | Pending |
-| STATUS command | Displays all device states | Pending |
-| Shared device states | All clients see consistent states | Pending |
-| Invalid command | Server returns an error | Pending |
-| Invalid device | Server returns an error | Pending |
-| Invalid device action | Server returns an error | Pending |
-| Clean disconnection | Server continues running | Pending |
-| Unexpected disconnection | Server continues running | Pending |
+| TCP connection | Client connects successfully | Passed — `WELCOME Smart Home Server` |
+| PING command | Server returns PONG | Passed — `PONG Smart Home Server is running` |
+| Three simultaneous clients | All clients remain connected | Passed — `Active clients: 3` |
+| Username login | Login succeeds | Passed — `OK Logged in as <name>` |
+| Duplicate username | Login rejected | Passed — `ERROR Username already in use` |
+| LIST command | Displays connected users | Passed — `USERS aljoharah, hala` |
+| Light ON/OFF | Light state changes correctly | Passed — `OK LIGHT is now ON` |
+| Fan ON/OFF | Fan state changes correctly | Passed — `OK FAN is now ON` |
+| Door LOCK/UNLOCK | Door state changes correctly | Passed — `OK DOOR is now UNLOCKED` |
+| STATUS command | Displays all device states | Passed — `LIGHT: ON \| FAN: ON \| DOOR: UNLOCKED` |
+| Shared device states | All clients see consistent states | Passed — same STATUS on seham and hala |
+| Invalid command | Server returns an error | Passed — `ERROR Invalid command` |
+| Invalid device | Server returns an error | Passed — `ERROR Device not found` |
+| Invalid device action | Server returns an error | Passed — `ERROR Device supports ON or OFF` / `ERROR Door supports LOCK or UNLOCK` |
+| Clean disconnection | Server continues running | Passed — `BYE`, `DISCONNECT hala` |
+| Unexpected disconnection | Server continues running | Passed — `DISCONNECT seham`, other clients still served |
 
 ### Wireshark Capture
 
@@ -167,20 +194,25 @@ The final implementation includes:
 **Purpose:** Verify that commands and responses are
 transmitted between the server and clients using TCP.
 
-**Observation:** [Complete after capturing traffic]
+**Observation:** With the filter applied, Wireshark showed only the project traffic (8 of 16 captured packets). All packets are TCP between `127.0.0.1` and `127.0.0.1`, between the client port (52690) and the server port (5091). Each command appears as a `[PSH, ACK]` packet carrying data from the client to port 5091, followed by an `[ACK]`, then a `[PSH, ACK]` reply from port 5091 back to the client and a final `[ACK]`. Using *Follow → TCP Stream* shows the messages in plain UTF-8 text: the client sent `STATUS` and the server replied `LIGHT: ON | FAN: ON | DOOR: UNLOCKED`; the client sent `PING` and the server replied `PONG Smart Home Server is running` (2 client packets, 2 server packets). This confirms the newline-terminated text protocol runs over TCP on port 5091.
 
-**Screenshot:**
+**Screenshots:**
 
 ![Week 14: Wireshark TCP capture](week14_wireshark.jpg)
 
+![Week 14: Follow TCP Stream showing commands and responses](week14_wireshark_stream.jpg)
+
 ## Final Team Contributions
 
-- Seham Alattar — [Final contribution and commit link]
-- Hala Almadi — [Final contribution and commit link]
-- Moudhi Aljabr — [Final contribution and commit link]
-- Aljoharah Almajhad — [Final contribution and commit link]
+| Member | Area | Python files | Commits |
+|---|---|---|---|
+| Seham Alattar | Project overview, client–server architecture, server setup and TCP communication | `server.py` — socket setup, connections and communication | [d936a3e](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/d936a3e), [b1e5593](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/b1e5593), [21b6067](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/21b6067) |
+| Hala Almadi | Client connection, login, interactive menu and message protocol | `client.py` — client interaction and login | [3c25469](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/3c25469), [aa11092](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/aa11092) * |
+| Moudhi Aljabr | Multithreading, synchronization, shared device states and device control | `devices.py` and the threading sections of `server.py` | [a9cd178](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/a9cd178), [f0dd42a](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/f0dd42a) * |
+| Aljoharah Almajhad | Reliability, testing, Wireshark analysis and documentation | `test_bad_input.py` and the error-handling sections of the server and client | [70c4d2c](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/70c4d2c), [cbc21ba](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/cbc21ba), [1ff4d77](https://github.com/sihamalattar/SE239-Smart-Home-Control/commit/1ff4d77) (pull request #1) and the final testing pull request |
+
+\* These commits were pushed to the shared repository from Seham's GitHub account.
 
 ## Final Conclusion
 
-[Complete after verifying all final system features.]
-
+All final system features were tested and passed. The server handled three simultaneous clients, enforced unique usernames, and kept device states shared and consistent across clients. Invalid commands, devices and actions were rejected with clear error messages without crashing the server, and both clean (QUIT) and unexpected disconnections were handled — the server removed the user and kept serving the remaining clients. The Wireshark capture confirmed that commands and responses are exchanged as plain-text messages over TCP on port 5091.
